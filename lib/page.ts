@@ -6,7 +6,7 @@ import { daysOf } from "../site/month.js";
 /** How far a part of the scene has come, with a heatmap of the days behind it. */
 const meter = (kind: string, name: string, how: string, icon: string) => `<section class="meter" data-kind="${kind}">
 <div class="total">
-<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icon}</svg>
+<svg viewBox="0 0 24 24" width="1.625rem" height="1.625rem" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icon}</svg>
 <h3>${name}</h3>
 <span class="count"></span>
 <span class="bar"><i></i></span>
@@ -88,7 +88,7 @@ ${meter("build", "Cabin", "Each day on GitHub adds a piece.", '<path d="M3 11.5 
 <h3>Say hi <span class="wave" aria-hidden="true">👋</span></h3>
 <button type="button" class="copy" aria-label="Copy my email address" title="Copy">
 <span>${EMAIL}</span>
-<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="off"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4V4h11v1"/></g><path class="on" d="m5 12.5 5 5L20 7"/></svg>
+<svg viewBox="0 0 24 24" width="1.125rem" height="1.125rem" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="off"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4V4h11v1"/></g><path class="on" d="m5 12.5 5 5L20 7"/></svg>
 </button>
 </div>
 <p role="status">If you’re building something in the Chicago area or running around, let’s connect.</p>
@@ -99,7 +99,7 @@ ${meter("build", "Cabin", "Each day on GitHub adds a piece.", '<path d="M3 11.5 
 </div>
 <div class="write">
 <textarea name="message" rows="1" maxlength="1500" required placeholder="Write me a message" aria-label="Write me a message" enterkeyhint="send"></textarea>
-<button aria-label="Send"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button>
+<button aria-label="Send"><svg viewBox="0 0 24 24" width="1.25rem" height="1.25rem" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button>
 </div>
 </form>
 ${meter("run", "Mountains", "Every mile run raises the mountains.", '<path d="m2 20 7.5-14 4.5 8 2.5-4L22 20zM7 10.8l2.4 1.7 2.3-2"/>')}

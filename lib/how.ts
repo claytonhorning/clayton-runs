@@ -30,7 +30,7 @@ export function how(activity: Activity, prompt: string, hasPhoto: boolean) {
 <div class="sheet">
 <div class="bar-top">
 <h2 id="use-title">Use this for your site</h2>
-<button type="button" class="close" aria-label="Close"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+<button type="button" class="close" aria-label="Close"><svg viewBox="0 0 24 24" width="1.375rem" height="1.375rem" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
 </div>
 <p>Paste this prompt into Claude Code or another coding agent. It starts from <a href="https://github.com/claytonhorning/clayton-runs">my code</a> and makes it yours.</p>
 <pre tabindex="0" aria-label="The prompt">${escape(prompt.trim())}</pre>

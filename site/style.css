@@ -14,7 +14,8 @@
 }
 
 * { box-sizing: border-box; margin: 0; }
-html { -webkit-text-size-adjust: 100%; }
+/* Everything is sized in rem, so on big screens it all grows together. Height counts too, so the cards leave room for the cabin. */
+html { font-size: clamp(100%, min(1.1vw, 1.85svh), 175%); -webkit-text-size-adjust: 100%; }
 body { height: 100svh; overflow: hidden; background: light-dark(#dcecf8, #16243f); color: var(--ink); font: 1rem/1.35 "Schibsted Grotesk", system-ui, sans-serif; }
 
 header {
@@ -119,11 +120,11 @@ footer {
 h3 { font-size: 1.0625rem; }
 .count, .bar { grid-column: 1 / -1; }
 .count { margin: 0.125rem 0 0.375rem; font-size: 0.875rem; }
-.bar { height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--ink) 14%, transparent); overflow: hidden; }
-.bar i { display: block; height: 100%; border-radius: 3px; background: var(--color); transition: width 2.5s ease-out; }
+.bar { height: 0.375rem; border-radius: 0.1875rem; background: color-mix(in srgb, var(--ink) 14%, transparent); overflow: hidden; }
+.bar i { display: block; height: 100%; border-radius: 0.1875rem; background: var(--color); transition: width 2.5s ease-out; }
 .meter p { margin-top: 0.625rem; font-size: 0.8125rem; }
-.days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; margin-top: 0.625rem; }
-.days button { height: 0.875rem; padding: 0; border: 0; border-radius: 3px; background: color-mix(in srgb, var(--ink) 15%, var(--paper)); cursor: pointer; }
+.days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.1875rem; margin-top: 0.625rem; }
+.days button { height: 0.875rem; padding: 0; border: 0; border-radius: 0.1875rem; background: color-mix(in srgb, var(--ink) 15%, var(--paper)); cursor: pointer; }
 .days [data-level="1"] { background: color-mix(in srgb, var(--color) 40%, var(--paper)); }
 .days [data-level="2"] { background: color-mix(in srgb, var(--color) 60%, var(--paper)); }
 .days [data-level="3"] { background: color-mix(in srgb, var(--color) 80%, var(--paper)); }
@@ -136,7 +137,7 @@ h3 { font-size: 1.0625rem; }
 .copy:focus-visible { outline: 2px solid var(--ink); }
 
 /* Says hi, between the two. */
-.message { flex: 0 1 28rem; display: flex; flex-direction: column; min-width: 0; margin: 0 auto; padding: 0.875rem 1rem 1rem; border-radius: 12px; background: color-mix(in srgb, var(--paper) 90%, transparent); pointer-events: auto; }
+.message { flex: 0 1 clamp(28rem, 38vw, 48rem); display: flex; flex-direction: column; min-width: 0; margin: 0 auto; padding: 0.875rem 1rem 1rem; border-radius: 12px; background: color-mix(in srgb, var(--paper) 90%, transparent); pointer-events: auto; }
 .top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; column-gap: 0.5rem; }
 .wave { display: inline-block; transform-origin: 70% 75%; animation: wave 6s 2s infinite; }
 .message:is(:hover, :focus-within) .wave { animation-duration: 1.6s; animation-delay: 0s; }

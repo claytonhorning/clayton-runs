@@ -8,4 +8,4 @@ const LINKS = [
 
 /** As icons. */
 export const icons = LINKS.map(([name, url, icon]) =>
-  `<a href="${url}" aria-label="${name}" title="${name}"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">${icon}</svg></a>`).join("\n");
+  `<a href="${url}" aria-label="${name}" title="${name}"><svg viewBox="0 0 24 24" width="1.375rem" height="1.375rem" fill="currentColor" aria-hidden="true">${icon}</svg></a>`).join("\n");
