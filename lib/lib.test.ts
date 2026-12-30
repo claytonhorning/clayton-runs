@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { runDays } from "./activity.ts";
+import { runDays, toActivity } from "./activity.ts";
 import { parseToken, toRun } from "./garmin.ts";
 import { fetchBuildDays } from "./github.ts";
-import { page } from "./page.ts";
+import { drawYear } from "../site/year.js";
 
 const MILE = 1609.344;
 
@@ -16,34 +16,39 @@ test("private Garmin fields are dropped", () => {
   assert.equal(toRun({ ...activity, distance: 0 }), null);
 });
 
-test("runs on the same day add up, and other days stay empty", () => {
-  const runs = [{ date: "2026-08-31", meters: 2 * MILE }, { date: "2026-08-31", meters: 2.5 * MILE }, { date: "2020-01-01", meters: MILE }];
-  assert.deepEqual(runDays(runs, ["2026-08-30", "2026-08-31"]), [
-    { date: "2026-08-30", level: 0, amount: "No run" },
-    { date: "2026-08-31", level: 3, amount: "4.5 mi" },
-  ]);
+test("runs on the same day add up", () => {
+  const runs = [{ date: "2026-08-31", meters: 2 * MILE }, { date: "2026-08-31", meters: 2.5 * MILE }, { date: "2025-01-01", meters: MILE }];
+  assert.deepEqual(runDays(runs), { "2026-08-31": [3, "4.5 mi"], "2025-01-01": [1, "1.0 mi"] });
 });
 
 test("longer runs are darker", () => {
-  const levels = [0.3, 2, 4, 6, 26.2].map((miles) => runDays([{ date: "d", meters: miles * MILE }], ["d"])[0].level);
+  const levels = [0.3, 2, 4, 6, 26.2].map((miles) => runDays([{ date: "d", meters: miles * MILE }]).d[0]);
   assert.deepEqual(levels, [1, 2, 3, 4, 4]);
 });
 
-test("reads GitHub's calendar, and fails when there is none", async (t) => {
-  const reply = (body: unknown, status = 200) => t.mock.method(globalThis, "fetch", async () => Response.json(body, { status }));
-  const contributionDays = [
-    { date: "2026-08-29", contributionCount: 19, contributionLevel: "FOURTH_QUARTILE" },
-    { date: "2026-08-30", contributionCount: 0, contributionLevel: "NONE" },
+test("reads every year from GitHub, and fails when it can't", async (t) => {
+  const year = (date: string, contributionCount: number, contributionLevel: string) => ({
+    contributionCalendar: { weeks: [{ contributionDays: [{ date, contributionCount, contributionLevel }, { date: "2020-01-01", contributionCount: 0, contributionLevel: "NONE" }] }] },
+  });
+  const replies = [
+    { data: { user: { contributionsCollection: { contributionYears: [2026, 2025] } } } },
+    { data: { user: { y2026: year("2026-08-29", 19, "FOURTH_QUARTILE"), y2025: year("2025-03-01", 1, "FIRST_QUARTILE") } } },
   ];
-  reply({ data: { user: { contributionsCollection: { contributionCalendar: { weeks: [{ contributionDays }] } } } } });
+  t.mock.method(globalThis, "fetch", async () => Response.json(replies.shift()));
   assert.deepEqual(await fetchBuildDays("t", "me"), [
     { date: "2026-08-29", count: 19, level: 4 },
-    { date: "2026-08-30", count: 0, level: 0 },
+    { date: "2025-03-01", count: 1, level: 1 },
   ]);
-  reply({ data: { user: null }, errors: [{ message: "Not found" }] });
+  t.mock.method(globalThis, "fetch", async () => Response.json({ data: { user: null }, errors: [{ message: "Not found" }] }));
   await assert.rejects(fetchBuildDays("t", "me"), /Not found/);
-  reply({}, 401);
+  t.mock.method(globalThis, "fetch", async () => Response.json({}, { status: 401 }));
   await assert.rejects(fetchBuildDays("t", "me"), /401/);
+});
+
+test("opens on the newest year with activity", () => {
+  const { years } = toActivity({ "2026-12-30": [2, "3.0 mi"] }, { "2024-05-01": [1, "1 contribution"] }, "2027-01-01");
+  assert.deepEqual(years, [2026, 2024]);
+  assert.throws(() => toActivity({}, {}, "2027-01-01"));
 });
 
 test("token shapes", () => {
@@ -54,15 +59,15 @@ test("token shapes", () => {
   assert.throws(() => parseToken("{}"));
 });
 
-test("the page has a square for every day and names full months", () => {
-  const days = Array.from({ length: 38 }, (_, i) => ({
-    date: new Date(Date.UTC(2026, 7, 23 + i)).toISOString().slice(0, 10), // a Sunday
-    level: i === 8 ? 2 : 0,
-    amount: i === 8 ? "3.1 mi" : "No run",
-  }));
-  const html = page({ maps: [{ name: "Run", days }], css: "", js: "" });
-  assert.equal(html.match(/<button /g)?.length, 38);
-  assert.match(html, /<button data-level="2" aria-label="3.1 mi, Mon, Aug 31, 2026">/);
-  assert.match(html, /--weeks:6"/);
-  assert.deepEqual([...html.matchAll(/grid-column:(\d+)">(\w+)/g)].map((m) => [m[1], m[2]]), [["3", "Sep"]]);
+test("a year has a square for every day up to today, under the right weekday and month", () => {
+  const map = { empty: "No run", days: { "2026-08-31": [2, "3.1 mi"] as [number, string] } };
+  const full = drawYear(2026, map, "2027-01-01");
+  assert.equal(full.match(/<button /g)?.length, 365);
+  assert.match(full, /<button data-level="2" aria-label="3.1 mi, Mon, Aug 31, 2026">/);
+  assert.match(full, /tabindex="-1" style="grid-row:5" aria-label="No run, Thu, Jan 1, 2026"/);
+  assert.match(full, /--weeks:53"/);
+  assert.equal(full.match(/<span /g)?.length, 12);
+  assert.match(full, /grid-column:36">Sep</); // Sep 1, 2026 is a Tuesday in the 36th week
+  assert.equal(drawYear(2028, map, "2030-01-01").match(/<button /g)?.length, 366);
+  assert.equal(drawYear(2026, map, "2026-01-10").match(/<button /g)?.length, 10);
 });

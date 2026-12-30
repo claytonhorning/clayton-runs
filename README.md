@@ -1,8 +1,8 @@
 # claytonhorning.com
 
-One page with two year-long heatmaps: Run (Garmin Connect) and Build (GitHub contributions).
-`build.ts` gets the data and writes one plain HTML page to `out`. The look is in `site/style.css`, the tooltip in
-`site/tooltip.js`.
+One page with a heatmap for each year: Run (Garmin Connect) and Build (GitHub contributions).
+`build.ts` gets the data and writes one plain HTML page to `out`. The look is in `site/style.css`, the
+grid in `site/year.js`, and the tooltip and year menu in `site/main.js`.
 
 `npm run dev` builds it and starts it locally. After a change, run `npm run build` and reload.
 It needs the GitHub CLI signed in and a Garmin key.

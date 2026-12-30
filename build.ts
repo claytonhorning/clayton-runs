@@ -1,16 +1,12 @@
-import { copyFile, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { getActivity } from "./lib/activity.ts";
 import { page } from "./lib/page.ts";
 
-const { run, build } = await getActivity();
-const html = page({
-  maps: [{ name: "Run", days: run }, { name: "Build", days: build }],
-  css: await readFile("site/style.css", "utf8"),
-  js: await readFile("site/tooltip.js", "utf8"),
-});
-await rm("out", { recursive: true, force: true });
-await mkdir("out");
+const activity = await getActivity();
+const html = page(activity, await readFile("site/style.css", "utf8"));
+await mkdir("out", { recursive: true });
+// Empty the folder rather than replace it, or the local server stops seeing it.
+for (const old of await readdir("out")) await rm(`out/${old}`, { recursive: true });
 await writeFile("out/index.html", html);
-await copyFile("site/schibsted-grotesk.woff2", "out/schibsted-grotesk.woff2");
-const active = (days: typeof run) => days.filter((day) => day.level).length;
-console.log(`Built out/index.html: ${active(run)} days run, ${active(build)} days built.`);
+for (const file of ["main.js", "year.js", "schibsted-grotesk.woff2"]) await copyFile(`site/${file}`, `out/${file}`);
+console.log(`Built ${activity.years.join(", ")}:`, activity.maps.map(({ name, days }) => `${name} ${Object.keys(days).length} days`).join(", "));

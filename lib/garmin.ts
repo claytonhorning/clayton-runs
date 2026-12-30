@@ -12,7 +12,19 @@ export type Run = {
 /** The parts of Garmin's SummarizedActivityDTO we read. */
 export type GarminActivity = { startTimeLocal?: string; distance?: number | null };
 
-function call(method: "GET" | "POST", path: string, authorization: string) {
+/** Garmin sometimes answers 5xx or nothing at all, so try up to three times. */
+async function call(method: "GET" | "POST", path: string, authorization: string) {
+  for (let tries = 1; ; tries++) {
+    try {
+      return await callOnce(method, path, authorization);
+    } catch (error) {
+      if (tries === 3 || / answered 4/.test(String(error))) throw error;
+      await new Promise((resolve) => setTimeout(resolve, tries * 3000));
+    }
+  }
+}
+
+function callOnce(method: "GET" | "POST", path: string, authorization: string) {
   return new Promise<Buffer>((resolve, reject) => {
     const req = request(
       { host: HOST, path, method, headers: { Authorization: authorization, "Content-Length": 0 }, timeout: 15_000 },
