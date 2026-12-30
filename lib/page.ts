@@ -82,7 +82,7 @@ ${icons}
 </main>
 <footer>
 ${meter("build", "Cabin", "Each day on GitHub adds a piece.", '<path d="M3 11.5 12 4l9 7.5M5.5 10v10h13V10M10 20v-5.5h4V20"/>')}
-<form class="message" data-to="${EMAIL}">
+<form class="message">
 <div class="top">
 <h3>Say hi <span class="wave" aria-hidden="true">👋</span></h3>
 <button type="button" class="copy" aria-label="Copy my email address" title="Copy">
@@ -91,8 +91,13 @@ ${meter("build", "Cabin", "Each day on GitHub adds a piece.", '<path d="M3 11.5 
 </button>
 </div>
 <p role="status">If you’re building something in the Chicago area or running around, let’s connect.</p>
+<div class="who">
+<input name="name" autocomplete="name" maxlength="80" required placeholder="Name" aria-label="Your name">
+<input name="email" type="email" autocomplete="email" maxlength="254" required placeholder="Email" aria-label="Your email">
+<input name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+</div>
 <div class="write">
-<textarea rows="1" maxlength="1500" required placeholder="Write me a message" aria-label="Write me a message" enterkeyhint="send"></textarea>
+<textarea name="message" rows="1" maxlength="1500" required placeholder="Write me a message" aria-label="Write me a message" enterkeyhint="send"></textarea>
 <button aria-label="Send"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button>
 </div>
 </form>

@@ -138,35 +138,46 @@ later.addEventListener("click", () => turn(1));
 const asked = location.pathname.slice(1, 8);
 showMonth(months.includes(asked) ? asked : thisMonth);
 
-// The message box hands what was written to the visitor's own email app. Enter sends, Shift and Enter starts a new line.
+// The message box. Enter sends, Shift and Enter starts a new line.
 const form = document.querySelector(".message"), text = form.querySelector("textarea");
+form.addEventListener("focusin", (event) => event.target.closest(".copy") || form.classList.add("open")); // on a phone, name and email show from here on
 text.addEventListener("keydown", (event) => {
   if (event.key !== "Enter" || event.shiftKey || event.isComposing) return;
   event.preventDefault();
   form.requestSubmit();
 });
-form.addEventListener("submit", (event) => {
+let sending = false;
+form.addEventListener("submit", async (event) => {
   event.preventDefault();
-  const message = text.value.trim(), { to } = form.dataset;
-  if (!message) return;
-  location.href = `mailto:${to}?subject=${encodeURIComponent("Hello from your site")}&body=${encodeURIComponent(message)}`;
+  if (sending || !text.value.trim()) return;
+  sending = true;
   clearTimeout(back);
-  note.className = "told";
-  note.textContent = "Now press send in your email app. If it didn’t open, copy my address above.";
+  tell("Sending…");
+  try {
+    const { ok, status } = await fetch("/message", { method: "POST", body: JSON.stringify(Object.fromEntries(new FormData(form))) });
+    if (ok) text.value = "";
+    tell(ok ? "Sent. Thanks for reaching out!" : status === 429 ? "That’s a lot of messages. Try again in a minute." : "That didn’t send. Please email me at the address above.");
+  } catch {
+    tell("That didn’t send. Check your connection and try again.");
+  }
+  sending = false;
 });
 
 const copy = form.querySelector(".copy"), note = form.querySelector("p"), ask = note.textContent;
+const tell = (words) => {
+  note.textContent = words;
+  note.className = "told";
+};
 let back = 0;
 copy.addEventListener("click", async () => {
   try {
-    await navigator.clipboard.writeText(form.dataset.to);
+    await navigator.clipboard.writeText(copy.textContent.trim());
     copy.classList.add("done");
-    note.textContent = "Email address copied.";
+    tell("Email address copied.");
   } catch {
     getSelection().selectAllChildren(copy.firstElementChild); // copying is blocked, so leave it ready to copy by hand
-    note.textContent = "Selected. Press Ctrl+C or ⌘C to copy it.";
+    tell("Selected. Press Ctrl+C or ⌘C to copy it.");
   }
-  note.className = "told";
   clearTimeout(back);
   back = setTimeout(() => {
     copy.classList.remove("done");

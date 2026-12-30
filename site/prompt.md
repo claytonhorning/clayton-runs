@@ -14,6 +14,7 @@ Ask me these together, then wait for my answers:
 Clone the code into a new folder, with a fresh Git history. Then change everything that belongs to Clayton:
 - My GitHub username in `lib/activity.ts`, and my links in `lib/links.ts`.
 - My name in the pages, and in `site/name.js`, which writes it in clouds. That file only has the letters in "Clayton Horning", so draw any others my name needs, and check that it fits on a phone. Change the line about Chicago in `lib/page.ts` too. Search the whole project for "clayton" and "Horning" so none is missed, but leave the LICENSE as it is.
+- The message box: my address in `wrangler.jsonc` and `lib/links.ts`, and the sending address in `worker.ts`. It needs my own domain set up in Cloudflare Email Service and my address verified there. Without a domain, take the form out and keep the email link.
 - My goals in `site/goals.js`.
 - In `site/places.js`, start at the current month and move the places to the months from now on.
 - The project name in `wrangler.jsonc`, and the Cloudflare account ID in `.github/workflows/deploy.yml`. Never publish with the ones that are there.

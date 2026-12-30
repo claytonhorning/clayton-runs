@@ -7,5 +7,9 @@
   // claytonhorning.com/* and www.claytonhorning.com/* are connected in Cloudflare
   // (the domain's Workers Routes page). Listing them here would make every deploy
   // need a token with access to all of the account's domains.
-  "assets": { "directory": "./out" }
+  "main": "worker.ts",
+  "assets": { "directory": "./out" },
+  // The message box. It can only email this address, which has to be verified in Cloudflare (Email Service).
+  "send_email": [{ "name": "EMAIL", "destination_address": "clayton.horning@gmail.com" }],
+  "ratelimits": [{ "name": "LIMIT", "namespace_id": "1001", "simple": { "limit": 3, "period": 60 } }]
 }

@@ -14,7 +14,8 @@ mode is night; clicking the sun or moon switches.
 - `site/goals.js` has the goals: days of building for the cabin and miles for the mountains, for every month or just one.
 - `lib/how.ts` is the "Use this for your site" pop-up, at `/#use`, with its look in `site/how.css`. Its picture is `site/watch.jpg`; without
   it, a drawing stands in. `site/prompt.md` is the prompt visitors copy to make their own.
-- `lib/links.ts` has the email address the message box writes to, and the GitHub and X links.
+- `worker.ts` emails what visitors write in the message box, through Cloudflare Email Service.
+- `lib/links.ts` has the email address it goes to, and the GitHub and X links.
 - `scripts/share.ts` takes the picture X and others show for a shared link, with that month's landscape and progress. It runs in
   every build and needs Chrome. `site/card.css` has its look, and `lib/page.ts` has the words with it.
   Every month so far has its own address, like `/2026-12`, and its picture turns into a recap once the month is over.
