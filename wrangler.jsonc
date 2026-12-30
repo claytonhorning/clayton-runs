@@ -7,5 +7,5 @@
   // claytonhorning.com/* and www.claytonhorning.com/* are connected in Cloudflare
   // (the domain's Workers Routes page). Listing them here would make every deploy
   // need a token with access to all of the account's domains.
-  "assets": { "directory": "./out", "not_found_handling": "404-page" }
+  "assets": { "directory": "./out" }
 }

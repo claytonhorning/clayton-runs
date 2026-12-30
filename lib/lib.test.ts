@@ -3,6 +3,7 @@ import { test } from "node:test";
 import { runDays } from "./activity.ts";
 import { parseToken, toRun } from "./garmin.ts";
 import { fetchBuildDays } from "./github.ts";
+import { page } from "./page.ts";
 
 const MILE = 1609.344;
 
@@ -51,4 +52,17 @@ test("token shapes", () => {
   assert.equal(parseToken("abc\n"), "abc");
   assert.throws(() => parseToken("<html>no</html>"));
   assert.throws(() => parseToken("{}"));
+});
+
+test("the page has a square for every day and names full months", () => {
+  const days = Array.from({ length: 38 }, (_, i) => ({
+    date: new Date(Date.UTC(2026, 7, 23 + i)).toISOString().slice(0, 10), // a Sunday
+    level: i === 8 ? 2 : 0,
+    amount: i === 8 ? "3.1 mi" : "No run",
+  }));
+  const html = page({ maps: [{ name: "Run", days }], css: "", js: "" });
+  assert.equal(html.match(/<button /g)?.length, 38);
+  assert.match(html, /<button data-level="2" aria-label="3.1 mi, Mon, Aug 31, 2026">/);
+  assert.match(html, /--weeks:6"/);
+  assert.deepEqual([...html.matchAll(/grid-column:(\d+)">(\w+)/g)].map((m) => [m[1], m[2]]), [["3", "Sep"]]);
 });

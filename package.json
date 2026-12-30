@@ -3,22 +3,15 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "GITHUB_TOKEN=${GITHUB_TOKEN:-$(gh auth token)} next dev",
-    "build": "GITHUB_TOKEN=${GITHUB_TOKEN:-$(gh auth token)} next build",
+    "dev": "npm run build && wrangler dev",
+    "build": "GITHUB_TOKEN=${GITHUB_TOKEN:-$(gh auth token)} node --env-file-if-exists=.env.local build.ts",
     "deploy": "npm run build && wrangler deploy",
     "typecheck": "tsc --noEmit",
     "test": "node --test lib/*.test.ts",
     "garmin:check": "node --env-file=.env.local scripts/check-garmin.ts"
   },
-  "dependencies": {
-    "next": "^16.5.3",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1"
-  },
   "devDependencies": {
     "@types/node": "^24.19.5",
-    "@types/react": "^19.3.4",
-    "@types/react-dom": "^19.3.0",
     "typescript": "^5.9.3",
     "wrangler": "^4.177.0"
   }

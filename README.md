@@ -1,7 +1,11 @@
 # claytonhorning.com
 
 One page with two year-long heatmaps: Run (Garmin Connect) and Build (GitHub contributions).
-`npm run dev` starts it locally. It needs the GitHub CLI signed in and a Garmin key.
+`build.ts` gets the data and writes one plain HTML page to `out`. The look is in `site/style.css`, the tooltip in
+`site/tooltip.js`.
+
+`npm run dev` builds it and starts it locally. After a change, run `npm run build` and reload.
+It needs the GitHub CLI signed in and a Garmin key.
 
 ## Connect Garmin
 

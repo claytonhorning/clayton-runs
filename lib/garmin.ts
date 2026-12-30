@@ -12,8 +12,6 @@ export type Run = {
 /** The parts of Garmin's SummarizedActivityDTO we read. */
 export type GarminActivity = { startTimeLocal?: string; distance?: number | null };
 
-// node:https rather than fetch: Next.js can cache fetch responses, and a cached
-// access token would outlive its 24 hours.
 function call(method: "GET" | "POST", path: string, authorization: string) {
   return new Promise<Buffer>((resolve, reject) => {
     const req = request(
