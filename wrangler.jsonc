@@ -4,9 +4,8 @@
   "compatibility_date": "2026-12-30",
   "workers_dev": true,
   "preview_urls": false,
-  "routes": [
-    { "pattern": "claytonhorning.com/*", "zone_name": "claytonhorning.com" },
-    { "pattern": "www.claytonhorning.com/*", "zone_name": "claytonhorning.com" }
-  ],
+  // claytonhorning.com/* and www.claytonhorning.com/* are connected in Cloudflare
+  // (the domain's Workers Routes page). Listing them here would make every deploy
+  // need a token with access to all of the account's domains.
   "assets": { "directory": "./out", "not_found_handling": "404-page" }
 }
