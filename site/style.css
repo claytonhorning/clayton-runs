@@ -177,8 +177,8 @@ h3 { font-size: 1.0625rem; }
   .message:not(.open) .who { display: none; }
   .count { font-size: 0.8125rem; }
 }
-/* Short phones have no room for the days, or the cabin would be hidden. On the shortest ones, the line under "Say hi" goes too. */
-@media (max-height: 30rem), (max-width: 40rem) and (max-height: 44rem) { body:not(.flat) :is(.meter p, .days) { display: none; } }
+/* Phones show only the totals, not the days, so more of the cabin shows. On the shortest ones, the line under "Say hi" goes too. */
+@media (max-height: 30rem), (max-width: 40rem) { body:not(.flat) :is(.meter p, .days) { display: none; } }
 @media (max-height: 30rem) { .message:not(.open) .who { display: none; } }
 @media (max-height: 30rem), (max-width: 40rem) and (max-height: 38rem) { body:not(.flat) .message p:not(.told) { display: none; } }
 @media (prefers-reduced-motion: reduce) { .bar i { transition: none; } .wave { animation: none; } }
