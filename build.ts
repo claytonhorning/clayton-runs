@@ -3,6 +3,7 @@ import { existsSync } from "node:fs";
 import { build } from "esbuild";
 import { getActivity } from "./lib/activity.ts";
 import { addSample } from "./lib/sample.ts";
+import { robots, sitemap } from "./lib/about.ts";
 import { how } from "./lib/how.ts";
 import { page } from "./lib/page.ts";
 import { monthsOf } from "./site/month.js";
@@ -18,7 +19,10 @@ await mkdir("out", { recursive: true });
 for (const old of await readdir("out")) await rm(`out/${old}`, { recursive: true });
 await writeFile("out/index.html", page(activity, css, use));
 // Every month so far has its own address, like /2026-12, with its own share picture.
-for (const month of monthsOf(START, activity.today.slice(0, 7))) await writeFile(`out/${month}.html`, page(activity, css, use, month));
+const months = monthsOf(START, activity.today.slice(0, 7));
+for (const month of months) await writeFile(`out/${month}.html`, page(activity, css, use, month));
+await writeFile("out/robots.txt", robots);
+await writeFile("out/sitemap.xml", sitemap(months, activity.today));
 if (hasPhoto) await copyFile("site/watch.jpg", "out/watch.jpg");
 for (const file of ["schibsted-grotesk.woff2", "icon.svg", "icon.png"]) await copyFile(`site/${file}`, `out/${file}`);
 await build({

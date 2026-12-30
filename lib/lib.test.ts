@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { sitemap } from "./about.ts";
 import { runDays, toActivity } from "./activity.ts";
 import { parseToken, toRun } from "./garmin.ts";
 import { fetchBuildDays } from "./github.ts";
@@ -92,4 +93,15 @@ test("a shared month has its own address, picture and progress", () => {
   const month = page(activity, "", "", "2027-01"), home = page(activity, "", "");
   assert.ok(month.includes('og:url" content="https://claytonhorning.com/2027-01"') && month.includes("/share/2027-01.jpg"));
   assert.ok(home.includes('og:url" content="https://claytonhorning.com/"') && home.includes("/share/2027-02.jpg"));
+});
+
+test("search engines get who the site is about, and every page", () => {
+  const activity = toActivity({ "2027-01-05": [2, "3.1 mi"] }, { "2027-01-05": [1, "2 contributions"] }, "2027-02-03");
+  const month = page(activity, "", "", "2027-01"), home = page(activity, "", "");
+  const { mainEntity } = JSON.parse(home.match(/ld\+json">(.*?)<\/script>/)![1]);
+  assert.equal(mainEntity.jobTitle, "Product Manager");
+  assert.ok(!month.includes("ld+json") && month.includes("<title>January 2027 | Clayton Horning</title>"));
+  const list = sitemap(["2027-01", "2027-02"], "2027-02-03");
+  assert.equal(list.match(/<loc>/g)!.length, 3);
+  assert.equal(list.match(/<lastmod>/g)!.length, 2); // a month that is over stays as it was
 });

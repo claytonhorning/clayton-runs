@@ -13,7 +13,8 @@ Ask me these together, then wait for my answers:
 ## Make it mine
 Clone the code into a new folder, with a fresh Git history. Then change everything that belongs to Clayton:
 - My GitHub username in `lib/activity.ts`, and my links in `lib/links.ts`.
-- My name in the pages, and in `site/name.js`, which writes it in clouds. That file only has the letters in "Clayton Horning", so draw any others my name needs, and check that it fits on a phone. Change the line about Chicago in `lib/page.ts` too. Search the whole project for "clayton" and "Horning" so none is missed, but leave the LICENSE as it is.
+- My name in the pages, and in `site/name.js`, which writes it in clouds. That file only has the letters in "Clayton Horning", so draw any others my name needs, and check that it fits on a phone. Change the page title and the line about me in `lib/page.ts` too. Search the whole project for "clayton" and "Horning" so none is missed, but leave the LICENSE as it is.
+- Everything about Clayton in `lib/about.ts`: the "About me" pop-up, the site address, the description and the facts for search engines. Ask me what to say; don’t make anything up.
 - The message box: my address in `wrangler.jsonc` and `lib/links.ts`, and the sending address in `worker.ts`. It needs my own domain set up in Cloudflare Email Service and my address verified there. Without a domain, take the form out and keep the email link.
 - My goals in `site/goals.js`.
 - In `site/places.js`, start at the current month and move the places to the months from now on.
@@ -21,7 +22,7 @@ Clone the code into a new folder, with a fresh Git history. Then change everythi
 - Delete `site/watch.jpg`; a drawing takes its place until I add my own photo.
 - The face in `site/face.js` is Clayton's. Ask me for a photo and make the grid of numbers from it, then run `node scripts/icon.ts` to draw the site icon from it. Or take the face out, and make a different `site/icon.svg` and `site/icon.png`.
 - Rewrite `lib/how.ts` (the pop-up behind "Use this for your site") and the README in my words. In the pop-up, keep a link to the original code.
-- For shared links: the address, description and X name in `lib/page.ts`. The build takes the picture itself, so check the ones in `out/share`.
+- For shared links: the description and X name in `lib/page.ts`. The build takes the picture itself, so check the ones in `out/share`.
 
 ## Connect my accounts
 - **Garmin:** send me to https://connect.garmin.com/app/settings/personalApiToken to create a key. Never ask me to paste it into this chat. Create `.env.local` from `.env.example` and tell me to paste it there myself. Then run `npm run garmin:check`.

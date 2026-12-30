@@ -163,7 +163,7 @@ form.addEventListener("submit", async (event) => {
   sending = false;
 });
 
-const copy = form.querySelector(".copy"), note = form.querySelector("p"), ask = note.textContent;
+const copy = form.querySelector(".copy"), note = form.querySelector("p"), ask = note.innerHTML;
 const tell = (words) => {
   note.textContent = words;
   note.className = "told";
@@ -181,21 +181,26 @@ copy.addEventListener("click", async () => {
   clearTimeout(back);
   back = setTimeout(() => {
     copy.classList.remove("done");
-    note.textContent = ask;
+    note.innerHTML = ask;
     note.className = "";
   }, 2500);
 });
 
-// "Use this for your site" is a pop-up with its own address, /#use, so it can be linked to and Back closes it.
+// "About me" and "Use this for your site" are pop-ups with their own addresses, /#about and /#use, so they can be linked to and Back closes them.
+const popups = document.querySelectorAll("dialog");
 const use = document.querySelector("#use"), take = use.querySelector(".take"), prompt = use.querySelector("pre");
-const showUse = () => {
+const showPopup = () => {
   hide();
-  if (location.hash !== "#use") use.close();
-  else if (!use.open) use.showModal();
+  for (const popup of popups) {
+    if (location.hash !== `#${popup.id}`) popup.close();
+    else if (!popup.open) popup.showModal();
+  }
 };
-addEventListener("hashchange", showUse);
-use.addEventListener("close", () => location.hash === "#use" && history.replaceState(null, "", location.pathname));
-use.addEventListener("click", (event) => (event.target === use || event.target.closest(".close")) && use.close());
+addEventListener("hashchange", showPopup);
+for (const popup of popups) {
+  popup.addEventListener("close", () => location.hash === `#${popup.id}` && history.replaceState(null, "", location.pathname));
+  popup.addEventListener("click", (event) => (event.target === popup || event.target.closest(".close")) && popup.close());
+}
 take.addEventListener("click", async () => {
   try {
     await navigator.clipboard.writeText(prompt.textContent);
@@ -206,7 +211,7 @@ take.addEventListener("click", async () => {
   }
   setTimeout(() => (take.textContent = "Copy the prompt"), 2500);
 });
-showUse();
+showPopup();
 
 const orb = document.querySelector(".orb");
 setUpTheme(orb, (dark) => {
