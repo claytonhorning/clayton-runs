@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "npm run build && wrangler dev",
     "build": "GITHUB_TOKEN=${GITHUB_TOKEN:-$(gh auth token)} node --env-file-if-exists=.env.local build.ts",
+    "sample": "SAMPLE=${SAMPLE:-20,8} npm run build",
     "deploy": "npm run build && wrangler deploy",
     "typecheck": "tsc --noEmit",
     "test": "node --test lib/*.test.ts",
@@ -12,6 +13,10 @@
   },
   "devDependencies": {
     "@types/node": "^24.19.5",
+    "@types/three": "^0.188.0",
+    "esbuild": "^0.28.2",
+    "puppeteer-core": "^26.3.0",
+    "three": "^0.188.0",
     "typescript": "^5.9.3",
     "wrangler": "^4.177.0"
   }

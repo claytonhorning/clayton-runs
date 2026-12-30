@@ -1,85 +1,217 @@
-import { drawYear } from "./year.js";
+import { goalOf, levelsOf } from "./goals.js";
+import { daysOf, monthsOf } from "./month.js";
+import { FIRST, LAST, placeOf, START } from "./places.js";
+import { isDark, setUpTheme } from "./theme.js";
 
-const { today, maps } = JSON.parse(document.querySelector("#activity").textContent);
-const scrollers = [...document.querySelectorAll(".scroller")];
+const data = JSON.parse(document.querySelector("#activity").textContent);
+const [run, build] = data.maps;
+// The page may be a few days old, so the calendar decides which month it is.
+const clock = new Date();
+const today = [data.today, [clock.getFullYear(), clock.getMonth() + 1, clock.getDate()].map((part) => String(part).padStart(2, "0")).join("-")].sort()[1];
+const thisMonth = today.slice(0, 7);
+// The places that are ready can be seen before their month starts.
+const months = monthsOf(START, [thisMonth, LAST].sort()[1]);
+
+const [earlier, later] = document.querySelectorAll("nav button");
+const meters = [...document.querySelectorAll(".meter")];
 const tip = document.querySelector(".tip");
 const [amount, date] = tip.children;
-let current = null; // the square the tooltip belongs to
+const canvas = document.querySelector("canvas");
 let pinned = false;
+let month, days, goal, miles;
+let scene; // once it has loaded
 
-function show(square, pin) {
-  // The label reads "5.0 mi, Sat, Dec 12, 2026".
-  const label = square.getAttribute("aria-label");
-  const comma = label.indexOf(", ");
-  amount.textContent = label.slice(0, comma);
-  date.textContent = label.slice(comma + 2);
-  current = square;
+/** Shows the tooltip above a point, and brightens what those days added. */
+function show(title, name, { x, y }, pin, marks) {
+  amount.textContent = title;
+  date.textContent = name;
+  tip.hidden = false;
+  tip.style.left = `clamp(6.5rem, ${x}px, 100vw - 6.5rem)`;
+  tip.style.top = `max(5rem, ${y}px)`;
   pinned = pin;
-  place();
+  scene?.mark(marks);
 }
 
 function hide() {
-  current = null;
-  pinned = false;
+  if (tip.hidden) return;
   tip.hidden = true;
+  pinned = false;
+  canvas.style.cursor = "";
+  scene?.mark([]);
 }
 
-/** Keeps the tooltip on its square while scrolling, and out of sight while the square is. */
-function place() {
-  if (!current) return;
-  const box = current.getBoundingClientRect();
-  const middle = box.left + box.width / 2;
-  const view = current.closest(".scroller").getBoundingClientRect();
-  tip.hidden = middle < view.left || middle > view.right;
-  tip.style.left = `clamp(5.5rem, ${middle}px, 100vw - 5.5rem)`;
-  tip.style.top = `${box.top}px`;
+// In the scene: whatever is pointed at tells the day that added it.
+function point(event, pin) {
+  const found = scene?.pick(event.clientX, event.clientY);
+  const day = found && days.filter((day) => day[found.kind])[found.step - 1];
+  if (!found) return hide();
+  canvas.style.cursor = "pointer";
+  const [title, name] = day ? [found.kind === "run" ? `${day.run} run` : day.build, day.name]
+    : found.kind === "build" ? [`Contribution day ${found.step}`, "will build this piece"]
+    : [`${Number((goal.miles - miles).toFixed(1))} mi to go`, "Every mile raises the mountains"];
+  show(title, name, { x: event.clientX, y: event.clientY - 6 }, pin, [found]);
 }
-
-/** Fades the edges that have more of the year behind them. */
-function fade(scroller) {
-  const left = scroller.scrollLeft;
-  scroller.classList.toggle("more-before", left > 1);
-  scroller.classList.toggle("more-after", left + scroller.clientWidth < scroller.scrollWidth - 1);
-}
-
-/** Puts the latest day with activity in either grid at the right edge of both. */
-function toLatest() {
-  const grids = scrollers.map((scroller) => [...scroller.querySelectorAll("button")]);
-  const latest = Math.max(...grids.map((days) => days.findLastIndex((day) => day.dataset.level !== "0")));
-  scrollers.forEach((scroller, i) => {
-    const day = grids[i].at(latest); // the last one when there is no activity
-    scroller.scrollLeft += day.getBoundingClientRect().right - scroller.getBoundingClientRect().right;
-    fade(scroller);
-  });
-}
-
-scrollers.forEach((scroller) => {
-  const on = (type, handle) =>
-    scroller.addEventListener(type, (event) => event.target.matches("button") && handle(event.target, event));
-  // Not pointerover: that also fires when a square scrolls under a resting mouse.
-  on("pointermove", (square, event) => event.pointerType === "mouse" && square !== current && show(square, false));
-  on("pointerout", (square, event) => event.pointerType === "mouse" && square === current && !pinned && hide());
-  on("focusin", (square) => show(square, false));
-  on("focusout", () => !pinned && hide());
-  on("click", (square) => {
-    square.focus(); // Safari doesn't focus a clicked button
-    show(square, true);
-  });
-  scroller.addEventListener("scroll", () => fade(scroller));
+let next = 0;
+canvas.addEventListener("pointermove", (event) => {
+  if (event.pointerType !== "mouse" || pinned) return;
+  cancelAnimationFrame(next);
+  next = requestAnimationFrame(() => point(event, false));
 });
-toLatest();
-addEventListener("scroll", place, true);
-addEventListener("resize", () => {
-  hide();
-  scrollers.forEach(fade);
+canvas.addEventListener("pointerleave", () => {
+  cancelAnimationFrame(next);
+  if (!pinned) hide();
 });
-addEventListener("pointerdown", (event) => event.target.closest(".days button") || hide());
+canvas.addEventListener("click", (event) => point(event, true));
+
+// The meters: pointing at one lights up its part of the scene, and each day tells what it added.
+const kindOf = (meter) => meter.dataset.kind;
+/** The steps of one kind up to a day, or for the whole month. */
+const stepsOf = (kind, until = days.length) =>
+  days.slice(0, until).filter((day) => day[kind]).map((_, i) => ({ kind, step: i + 1 }));
+
+function showDay(meter, button) {
+  const kind = kindOf(meter), at = [...button.parentElement.children].filter((day) => day.matches("button")).indexOf(button), day = days[at];
+  const { left, width, top } = button.getBoundingClientRect();
+  const nothing = !day.past ? "Still to come" : kind === "run" ? "No run" : "No contributions";
+  show(day[kind] || nothing, day.name, { x: left + width / 2, y: top + 4 }, true, day[kind] ? stepsOf(kind, at + 1).slice(-1) : []);
+}
+
+for (const meter of meters) {
+  const list = meter.querySelector(".days");
+  const whole = (event) => {
+    if (event.pointerType !== "mouse") return;
+    hide();
+    scene?.mark(stepsOf(kindOf(meter)));
+  };
+  meter.addEventListener("pointerenter", whole);
+  list.addEventListener("pointerleave", whole);
+  meter.addEventListener("pointerleave", (event) => {
+    if (event.pointerType !== "mouse") return;
+    hide();
+    scene?.mark([]);
+  });
+  for (const type of ["pointerover", "focusin", "click"]) list.addEventListener(type, (event) => event.target.matches("button") && showDay(meter, event.target));
+  list.addEventListener("focusout", hide);
+}
+addEventListener("pointerdown", (event) => event.target === canvas || event.target.closest(".days") || hide());
 addEventListener("keydown", (event) => event.key === "Escape" && hide());
+addEventListener("resize", hide);
 
-document.querySelector("select").addEventListener("change", (event) => {
+function showMonth(next) {
   hide();
-  scrollers.forEach((scroller, i) => {
-    scroller.innerHTML = drawYear(Number(event.target.value), maps[i], today);
-  });
-  toLatest();
+  month = next;
+  days = daysOf(month, run, build, data.today);
+  const { id, name } = placeOf(month);
+  const count = (kind) => days.filter((day) => day[kind]).length;
+  document.querySelector("h2").textContent = new Date(`${month}-01T00:00:00Z`).toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
+  document.querySelector(".place").textContent = name;
+  // This month says so. A month that hasn't started says when it will, and is grey until then.
+  const coming = month > thisMonth, when = document.querySelector(".when");
+  document.body.classList.toggle("coming", coming);
+  when.hidden = month < thisMonth;
+  when.textContent = coming ? `Starts ${days[0].name.split(", ")[1]}` : "This month";
+  goal = goalOf(month);
+  const runs = days.filter((day) => day.run).map((day) => parseFloat(day.run));
+  miles = runs.reduce((sum, run) => sum + run, 0);
+  const first = new Date(`${month}-01T00:00:00Z`).getUTCDay();
+  for (const meter of meters) {
+    const kind = kindOf(meter);
+    const [done, all, unit] = kind === "run" ? [Number(miles.toFixed(1)), goal.miles, "miles run"] : [count("build"), goal.days, "days contributed"];
+    meter.querySelector(".count").textContent = coming ? `Goal: ${all} ${unit.split(" ")[0]}` : `${done}/${all} ${unit}`;
+    meter.querySelector(".bar i").style.width = `${Math.min(100, (100 * done) / all)}%`;
+    meter.querySelector(".days").innerHTML = "<span></span>".repeat(first) + days
+      .map((day, i) => `<button type="button"${day.past ? "" : ' class="ahead"'}${month === thisMonth && i + 1 === Number(today.slice(8)) ? ' aria-current="date"' : ""} data-level="${day.levels[kind]}" aria-label="${day.name}: ${day[kind] || (day.past ? "nothing" : "still to come")}"${day[kind] ? "" : ' tabindex="-1"'}></button>`)
+      .join("");
+  }
+  earlier.disabled = month === months[0];
+  later.disabled = month === months.at(-1);
+  scene?.show(id, { days: count("build"), runs: runs.length, levels: levelsOf(runs, goal.miles), goalDays: goal.days, plan: month >= thisMonth && month >= FIRST });
+}
+
+/** Moves by months. The address follows, so copying it shares the month being shown. Months to come have no page yet. */
+function turn(by) {
+  showMonth(months[months.indexOf(month) + by]);
+  history.replaceState(null, "", month <= data.today.slice(0, 7) ? `/${month}` : "/");
+}
+earlier.addEventListener("click", () => turn(-1));
+later.addEventListener("click", () => turn(1));
+const asked = location.pathname.slice(1, 8);
+showMonth(months.includes(asked) ? asked : thisMonth);
+
+// The message box hands what was written to the visitor's own email app. Enter sends, Shift and Enter starts a new line.
+const form = document.querySelector(".message"), text = form.querySelector("textarea");
+text.addEventListener("keydown", (event) => {
+  if (event.key !== "Enter" || event.shiftKey || event.isComposing) return;
+  event.preventDefault();
+  form.requestSubmit();
 });
+form.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const message = text.value.trim(), { to } = form.dataset;
+  if (!message) return;
+  location.href = `mailto:${to}?subject=${encodeURIComponent("Hello from your site")}&body=${encodeURIComponent(message)}`;
+  clearTimeout(back);
+  note.className = "told";
+  note.textContent = "Now press send in your email app. If it didn’t open, copy my address above.";
+});
+
+const copy = form.querySelector(".copy"), note = form.querySelector("p"), ask = note.textContent;
+let back = 0;
+copy.addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText(form.dataset.to);
+    copy.classList.add("done");
+    note.textContent = "Email address copied.";
+  } catch {
+    getSelection().selectAllChildren(copy.firstElementChild); // copying is blocked, so leave it ready to copy by hand
+    note.textContent = "Selected. Press Ctrl+C or ⌘C to copy it.";
+  }
+  note.className = "told";
+  clearTimeout(back);
+  back = setTimeout(() => {
+    copy.classList.remove("done");
+    note.textContent = ask;
+    note.className = "";
+  }, 2500);
+});
+
+// "Use this for your site" is a pop-up with its own address, /#use, so it can be linked to and Back closes it.
+const use = document.querySelector("#use"), take = use.querySelector(".take"), prompt = use.querySelector("pre");
+const showUse = () => {
+  hide();
+  if (location.hash !== "#use") use.close();
+  else if (!use.open) use.showModal();
+};
+addEventListener("hashchange", showUse);
+use.addEventListener("close", () => location.hash === "#use" && history.replaceState(null, "", location.pathname));
+use.addEventListener("click", (event) => (event.target === use || event.target.closest(".close")) && use.close());
+take.addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText(prompt.textContent);
+    take.textContent = "Copied";
+  } catch {
+    getSelection().selectAllChildren(prompt);
+    take.textContent = "Selected. Press Ctrl+C or ⌘C to copy it";
+  }
+  setTimeout(() => (take.textContent = "Copy the prompt"), 2500);
+});
+showUse();
+
+const orb = document.querySelector(".orb");
+setUpTheme(orb, (dark) => {
+  hide();
+  scene?.setDark(dark);
+});
+
+// Without 3D, the heatmaps are the page.
+import("./scene.js")
+  .then(({ start }) => {
+    scene = start(canvas, { header: document.querySelector("header"), button: orb, isDark: isDark() });
+    showMonth(month);
+    document.body.classList.add("ready");
+  })
+  .catch((error) => {
+    scene = undefined;
+    document.body.classList.add("flat");
+    console.warn("The scene could not start:", error);
+  });

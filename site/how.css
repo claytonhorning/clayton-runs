@@ -1,0 +1,31 @@
+
+/* The pop-up behind "Use this for your site". */
+dialog { width: min(40rem, 100vw - 1.5rem); max-height: min(46rem, 100dvh - 1.5rem); margin: auto; padding: 0; border: 0; border-radius: 16px; background: var(--paper); color: var(--ink); overscroll-behavior: contain; }
+dialog::backdrop { background: rgb(6 11 22 / 0.55); }
+dialog[open] { animation: rise 0.25s ease-out; }
+@keyframes rise { from { opacity: 0; translate: 0 1rem; } }
+.sheet { padding: 0 1.5rem 1.5rem; }
+.bar-top { position: sticky; top: 0; display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin: 0 -1.5rem; padding: 1rem 1rem 0.75rem 1.5rem; background: var(--paper); }
+.bar-top h2 { font-size: 1.5rem; line-height: 1.2; letter-spacing: -0.02em; }
+.close { flex: none; display: grid; place-items: center; width: 2.5rem; height: 2.5rem; padding: 0; border: 0; border-radius: 8px; background: none; color: inherit; cursor: pointer; }
+.close:hover { background: color-mix(in srgb, var(--ink) 10%, transparent); }
+dialog a { color: inherit; text-underline-offset: 0.2em; }
+dialog :is(a, button, pre):focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+pre { height: 11rem; margin: 1rem 0; overflow: auto; padding: 1rem; border-radius: 10px; background: color-mix(in srgb, var(--ink) 7%, var(--paper)); font: 0.8125rem/1.5 ui-monospace, Menlo, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+.take { width: 100%; padding: 0.8125rem; border: 0; border-radius: 10px; background: var(--ink); color: var(--paper); font: inherit; font-weight: 600; cursor: pointer; }
+.take:hover { background: color-mix(in srgb, var(--ink) 85%, var(--paper)); }
+.sources { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1.5rem; }
+.sources h3 { margin-top: 0.75rem; line-height: 1.25; }
+.sources p { margin-top: 0.25rem; font-size: 0.875rem; }
+.sources .build { --color: var(--build); }
+.picture { display: grid; place-items: center; aspect-ratio: 3 / 2; border-radius: 10px; background: color-mix(in srgb, var(--ink) 7%, var(--paper)); overflow: hidden; }
+.picture img { width: 100%; height: 100%; object-fit: cover; }
+.picture svg { height: 90%; }
+.calendar { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; width: 70%; }
+.calendar i { aspect-ratio: 3 / 2; border-radius: 3px; background: color-mix(in srgb, var(--ink) 12%, var(--paper)); }
+.calendar [data-level="1"] { background: color-mix(in srgb, var(--color) 40%, var(--paper)); }
+.calendar [data-level="2"] { background: color-mix(in srgb, var(--color) 60%, var(--paper)); }
+.calendar [data-level="3"] { background: color-mix(in srgb, var(--color) 80%, var(--paper)); }
+.calendar [data-level="4"] { background: var(--color); }
+@media (max-width: 40rem) { .sheet { padding: 0 1rem 1rem; } .bar-top { margin: 0 -1rem; padding: 0.75rem 0.5rem 0.5rem 1rem; } .bar-top h2 { font-size: 1.25rem; } }
+@media (prefers-reduced-motion: reduce) { dialog[open] { animation: none; } }

@@ -1,33 +1,104 @@
-import { drawYear } from "../site/year.js";
 import type { Activity } from "./activity.ts";
+import { EMAIL, icons } from "./links.ts";
+import { goalOf } from "../site/goals.js";
+import { daysOf } from "../site/month.js";
 
-export function page(activity: Activity, css: string) {
-  const { years, today, maps } = activity;
-  const sections = maps.map(
-    (map) => `<section class="${map.name.toLowerCase()}" aria-labelledby="${map.name}">
-<h2 id="${map.name}">${map.name}</h2>
-<div class="scroller">${drawYear(years[0], map, today)}</div>
-</section>`,
-  );
+/** How far a part of the scene has come, with a heatmap of the days behind it. */
+const meter = (kind: string, name: string, how: string, icon: string) => `<section class="meter" data-kind="${kind}">
+<div class="total">
+<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icon}</svg>
+<h3>${name}</h3>
+<span class="count"></span>
+<span class="bar"><i></i></span>
+</div>
+<p>${how}</p>
+<div class="days" role="group" aria-label="${name}, day by day"></div>
+</section>`;
+
+/** What X and other apps show when someone shares the link. */
+const SITE = "https://claytonhorning.com", ABOUT = "My GitHub days build the cabin. My runs raise the mountains. It starts over every month.";
+
+/** How a month is going, in words: "December 2026: 16/20 days built, 8/20 miles run". */
+export function progress({ today, maps: [run, build] }: Activity, month: string) {
+  const days = daysOf(month, run, build, today), goal = goalOf(month);
+  const miles = days.reduce((sum, day) => sum + (parseFloat(day.run) || 0), 0);
+  const name = new Date(`${month}-01T00:00:00Z`).toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
+  return `${name}: ${days.filter((day) => day.build).length}/${goal.days} days built, ${Number(miles.toFixed(1))}/${goal.miles} miles run`;
+}
+
+/** The page. With a `month`, it opens there and has its own address, so each month can be shared. */
+export function page(activity: Activity, css: string, how: string, month?: string) {
+  const shown = month ?? activity.today.slice(0, 7), url = `${SITE}/${month ?? ""}`, words = progress(activity, shown);
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#edf2f8" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0c1524" media="(prefers-color-scheme: dark)">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#6fb0ea" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#060b16" media="(prefers-color-scheme: dark)">
 <title>Clayton Horning</title>
+<meta name="description" content="${ABOUT}">
+<link rel="canonical" href="${url}">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:url" content="${url}">
+<meta property="og:title" content="Clayton Horning, ${words}">
+<meta property="og:description" content="${ABOUT}">
+<meta property="og:image" content="${SITE}/share/${shown}.jpg?${activity.today}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A log cabin and mountains, with Clayton Horning written in clouds. ${words}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:creator" content="@claytonhorning">
 <link rel="preload" href="/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="modulepreload" href="/year.js">
 <style>${css}</style>
-<script type="application/json" id="activity">${JSON.stringify({ today, maps })}</script>
+<script type="application/json" id="activity">${JSON.stringify(activity)}</script>
+<script>try { document.documentElement.style.colorScheme = localStorage.getItem("theme") ?? "" } catch {}</script>
 <script type="module" src="/main.js"></script>
+<link rel="modulepreload" href="/scene.js">
 </head>
 <body>
+<header>
+<div class="month">
+<nav aria-label="Month">
+<button type="button" aria-label="Earlier month">‹</button>
+<button type="button" aria-label="Later month">›</button>
+</nav>
+<div>
+<h2></h2>
+<p class="when"></p>
+<p class="place"></p>
+</div>
+</div>
+<div class="links">
+${icons}
+<a class="use" href="#use" aria-haspopup="dialog">Use this for your site</a>
+</div>
+</header>
 <main>
-<select aria-label="Year" autocomplete="off">${years.map((year) => `<option>${year}</option>`).join("")}</select>
-${sections.join("\n")}
+<h1>Clayton Horning</h1>
+<canvas aria-hidden="true"></canvas>
+<button type="button" class="orb"></button>
 </main>
+<footer>
+${meter("build", "Cabin", "Each day on GitHub adds a piece.", '<path d="M3 11.5 12 4l9 7.5M5.5 10v10h13V10M10 20v-5.5h4V20"/>')}
+<form class="message" data-to="${EMAIL}">
+<div class="top">
+<h3>Say hi <span class="wave" aria-hidden="true">👋</span></h3>
+<button type="button" class="copy" aria-label="Copy my email address" title="Copy">
+<span>${EMAIL}</span>
+<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="off"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4V4h11v1"/></g><path class="on" d="m5 12.5 5 5L20 7"/></svg>
+</button>
+</div>
+<p role="status">If you’re building something in the Chicago area or running around, let’s connect.</p>
+<div class="write">
+<textarea rows="1" maxlength="1500" required placeholder="Write me a message" aria-label="Write me a message" enterkeyhint="send"></textarea>
+<button aria-label="Send"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button>
+</div>
+</form>
+${meter("run", "Mountains", "Every mile run raises the mountains.", '<path d="m2 20 7.5-14 4.5 8 2.5-4L22 20zM7 10.8l2.4 1.7 2.3-2"/>')}
+</footer>
+${how}
 <div class="tip" aria-hidden="true" hidden><strong></strong><span></span></div>
 </body>
 </html>

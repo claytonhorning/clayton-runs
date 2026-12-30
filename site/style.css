@@ -7,87 +7,181 @@
 
 :root {
   color-scheme: light dark;
-  --surface: light-dark(#edf2f8, #0c1524);
-  --ink: light-dark(#0f1f38, #e8eef8);
-  --muted: light-dark(#4c5d78, #9aabc6);
-  --empty: light-dark(#dae3ee, #1a2740);
-  --line: light-dark(#b7c4d6, #33445f);
-  --size: clamp(1.25rem, 2.8dvh, 1.75rem);
-}
-.run {
-  --1: light-dark(#a5bdf6, #24407f);
-  --2: light-dark(#6f94ef, #3761c4);
-  --3: light-dark(#2f5fe0, #6d99ff);
-  --4: light-dark(#16358f, #b9ceff);
-}
-.build {
-  --1: light-dark(#96d6ae, #17492f);
-  --2: light-dark(#55b47a, #22764a);
-  --3: light-dark(#268a50, #3fae70);
-  --4: light-dark(#0f5230, #97e6b6);
+  --ink: light-dark(#0f1f38, #eef3fb);
+  --paper: light-dark(#ffffff, #0c1524);
+  --run: light-dark(#2f6fd0, #6da2ff);
+  --build: light-dark(#b4581c, #f0964c);
 }
 
 * { box-sizing: border-box; margin: 0; }
 html { -webkit-text-size-adjust: 100%; }
-body { background: var(--surface); color: var(--ink); font: 1rem/1.35 "Schibsted Grotesk", system-ui, sans-serif; }
+body { height: 100svh; overflow: hidden; background: light-dark(#dcecf8, #16243f); color: var(--ink); font: 1rem/1.35 "Schibsted Grotesk", system-ui, sans-serif; }
 
-main {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-content: center;
-  gap: 2.5rem clamp(2rem, 4vw, 4.5rem);
-  min-height: 100dvh;
-  max-width: 110rem;
-  margin-inline: auto;
-  padding: 2rem clamp(1.25rem, 4vw, 4.5rem);
+header {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  padding: max(clamp(1rem, 3.5svh, 2.25rem), env(safe-area-inset-top)) clamp(1.25rem, 3vw, 3rem) 0;
+  pointer-events: none;
 }
-select {
-  grid-column: 1 / -1;
-  justify-self: start;
-  padding: 0.375rem 0.5rem;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  background: var(--surface);
-  color: inherit;
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
+header button { border: 0; border-radius: 6px; background: none; color: inherit; font: inherit; cursor: pointer; pointer-events: auto; }
+header button:hover:not(:disabled) { background: color-mix(in srgb, var(--paper) 35%, transparent); }
+header button:focus-visible { outline: 2px solid var(--ink); }
+h2 { font-size: clamp(1.75rem, 1.2rem + 2vw, 2.5rem); line-height: 1.1; letter-spacing: -0.03em; }
+header { gap: 0.75rem; }
+.month { display: flex; align-items: start; gap: 0.5rem; min-width: 0; white-space: nowrap; }
+.month > div { min-width: 0; }
+.place { overflow: hidden; min-height: 1lh; font-weight: 500; text-overflow: ellipsis; }
+.when { width: fit-content; margin: 0.25rem 0; padding: 0.125rem 0.625rem; border: 1.5px solid var(--ink); border-radius: 99px; background: var(--ink); color: var(--paper); font-size: 0.8125rem; font-weight: 600; }
+nav { display: flex; margin-left: -0.625rem; }
+nav button { width: 2.25rem; height: 2.75rem; font-size: 2rem; line-height: 1; }
+nav button:disabled { opacity: 0.3; cursor: default; }
+.links { flex: none; display: flex; flex-wrap: wrap; justify-content: end; align-items: center; gap: 0.25rem; }
+.links > * { flex: none; display: grid; place-items: center; min-width: 2.5rem; height: 2.5rem; border-radius: 8px; color: inherit; pointer-events: auto; }
+.links a:hover { background: color-mix(in srgb, var(--paper) 35%, transparent); }
+.links a:focus-visible { outline: 2px solid var(--ink); }
+.links .use { margin-left: 0.375rem; padding: 0 0.875rem; background: var(--ink); color: var(--paper); font-size: 0.875rem; font-weight: 600; text-decoration: none; }
+.links .use:hover { background: color-mix(in srgb, var(--ink) 85%, var(--paper)); }
+/* Small windows: the button goes under the icons. */
+@media (max-width: 40rem), (max-height: 30rem) {
+  header { gap: 0.25rem; padding-inline: 1rem; }
+  h2 { font-size: 1.25rem; line-height: 2.25rem; }
+  .month { gap: 0.125rem; }
+  .place, .when { margin-left: -3.25rem; font-size: 0.8125rem; } /* under the arrows too */
+  .when { margin-block: 0 0.125rem; padding-block: 0; }
+  nav button { width: 1.875rem; height: 2.25rem; font-size: 1.75rem; }
+  .links { width: 10.5rem; row-gap: 0.125rem; }
+  .links > * { min-width: 2.25rem; height: 2.25rem; }
+  .links .use { padding: 0 0.75rem; font-size: 0.8125rem; }
 }
-select:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
-h2 { margin-bottom: 1rem; font-size: 2.5rem; line-height: 1.1; font-weight: 700; letter-spacing: -0.03em; }
+@media (max-width: 22rem) { h2 { font-size: 1rem; } .links { width: 9.75rem; } }
 
-.scroller {
-  --before: 0rem;
-  --after: 0rem;
-  overflow-x: auto;
-  padding-bottom: 0.5rem;
-  scrollbar-width: thin;
-  scrollbar-color: var(--line) transparent;
-  mask-image: linear-gradient(to right, transparent, #000 var(--before), #000 calc(100% - var(--after)), transparent);
-}
-.more-before { --before: 3rem; }
-.more-after { --after: 3rem; }
-.months, .days { display: grid; grid-template-columns: repeat(var(--weeks), minmax(var(--size), 1fr)); }
-.months span { width: 0; padding-bottom: 0.375rem; color: var(--muted); font-size: 0.8125rem; white-space: nowrap; }
-.days { grid-template-rows: repeat(7, auto); grid-auto-flow: column; }
+main { position: relative; height: 100%; overflow: hidden; }
+canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 1.2s, filter 0.5s; }
+.ready canvas { opacity: 1; }
 
-/* The button fills the gap around its square, so there is no dead space to miss. */
-button { aspect-ratio: 1; padding: 1.5px; border: 0; background: none; cursor: pointer; }
-button::before { content: ""; display: block; height: 100%; border-radius: 3px; background: var(--empty); }
-[data-level="1"]::before { background: var(--1); }
-[data-level="2"]::before { background: var(--2); }
-[data-level="3"]::before { background: var(--3); }
-[data-level="4"]::before { background: var(--4); }
-button:focus-visible { outline: none; }
-button:is(:hover, :focus)::before { outline: 2px solid var(--ink); outline-offset: -1px; }
+/* The name is written in clouds in the scene. This is for screen readers, search engines and the page without 3D. */
+h1 {
+  position: absolute;
+  top: clamp(1rem, 3.5svh, 2.25rem);
+  inset-inline: 0;
+  text-align: center;
+  font-size: clamp(2rem, 3.4vw, 3.5rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  opacity: 0;
+}
+@media (max-width: 75rem) { h1 { top: 9.5rem; } } /* under the month, where there is no room beside it */
+
+/* Over the sun or moon: switches between day and night. A soft glow breathes around it until it has been used once. */
+.orb { display: none; position: absolute; translate: -50% -50%; aspect-ratio: 1; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
+.ready .orb { display: block; }
+.orb::before { content: ""; position: absolute; inset: -0.75rem; border-radius: 50%; } /* easier to tap */
+.orb::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow: 0 0 1.5rem 0.75rem light-dark(#fff3c8, #cfdcf5);
+  opacity: 0;
+  transition: opacity 0.4s;
+  animation: breathe 5s ease-in-out 2s infinite;
+}
+.theme-used .orb::after { animation: none; }
+.orb:focus-visible::after { animation: none; opacity: 0.85; }
+@media (hover: hover) { .orb:hover::after { animation: none; opacity: 0.85; } } /* on a phone it would stay on after a tap */
+.orb:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+@keyframes breathe { 50% { opacity: 0.6; } }
+@media (prefers-reduced-motion: reduce) { .orb::after { animation: none; opacity: 0.35; } }
+::view-transition-group(root) { animation-duration: 0.8s; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.8s; }
+
+/* How far the cabin and the mountains have come, in the corners so the cabin stays in view. */
+footer {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0 clamp(0.75rem, 2vw, 2rem) max(clamp(0.75rem, 2vw, 1.5rem), env(safe-area-inset-bottom));
+  pointer-events: none;
+}
+.meter { --color: var(--build); flex: 0 1 16.5rem; min-width: 0; padding: 0.875rem 1rem 1rem; border-radius: 12px; background: color-mix(in srgb, var(--paper) 90%, transparent); pointer-events: auto; }
+.meter[data-kind="run"] { --color: var(--run); }
+.total { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 0.5rem; }
+.meter svg { color: var(--color); }
+h3 { font-size: 1.0625rem; }
+.count, .bar { grid-column: 1 / -1; }
+.count { margin: 0.125rem 0 0.375rem; font-size: 0.875rem; }
+.bar { height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--ink) 14%, transparent); overflow: hidden; }
+.bar i { display: block; height: 100%; border-radius: 3px; background: var(--color); transition: width 2.5s ease-out; }
+.meter p { margin-top: 0.625rem; font-size: 0.8125rem; }
+.days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; margin-top: 0.625rem; }
+.days button { height: 0.875rem; padding: 0; border: 0; border-radius: 3px; background: color-mix(in srgb, var(--ink) 15%, var(--paper)); cursor: pointer; }
+.days [data-level="1"] { background: color-mix(in srgb, var(--color) 40%, var(--paper)); }
+.days [data-level="2"] { background: color-mix(in srgb, var(--color) 60%, var(--paper)); }
+.days [data-level="3"] { background: color-mix(in srgb, var(--color) 80%, var(--paper)); }
+.days [data-level="4"] { background: var(--color); }
+/* Still to come: an outline to fill in. */
+.days .ahead { background: none; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--color) 55%, var(--paper)); }
+.days button:is(:hover, :focus-visible) { outline: 2px solid var(--ink); outline-offset: 1px; }
+
+.copy:hover { background: color-mix(in srgb, var(--ink) 10%, transparent); }
+.copy:focus-visible { outline: 2px solid var(--ink); }
+
+/* Says hi, between the two. */
+.message { flex: 0 1 28rem; display: flex; flex-direction: column; min-width: 0; margin: 0 auto; padding: 0.875rem 1rem 1rem; border-radius: 12px; background: color-mix(in srgb, var(--paper) 90%, transparent); pointer-events: auto; }
+.top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; column-gap: 0.5rem; }
+.wave { display: inline-block; transform-origin: 70% 75%; animation: wave 6s 2s infinite; }
+.message:is(:hover, :focus-within) .wave { animation-duration: 1.6s; animation-delay: 0s; }
+@keyframes wave { 0%, 30%, 100% { rotate: 0deg; } 5%, 15%, 25% { rotate: 18deg; } 10%, 20% { rotate: -10deg; } }
+.copy { display: flex; align-items: center; gap: 0.375rem; min-width: 0; height: 2.25rem; margin: -0.375rem -0.5rem; padding: 0 0.5rem; border: 0; border-radius: 8px; background: none; color: inherit; font: inherit; font-size: 0.875rem; cursor: pointer; }
+.copy span { overflow: hidden; text-overflow: ellipsis; user-select: text; }
+.copy svg { flex: none; }
+.copy:not(.done) .on, .copy.done .off { display: none; }
+.message p { margin-top: 0.375rem; font-size: 0.875rem; }
+.write { flex: 1; display: flex; align-items: end; min-height: 3.125rem; margin-top: 0.625rem; padding: 0.25rem; border-radius: 10px; background: color-mix(in srgb, var(--ink) 8%, var(--paper)); }
+.write:focus-within { outline: 2px solid var(--ink); }
+.write textarea { flex: 1; align-self: stretch; min-width: 0; max-height: 9rem; padding: 0.625rem 0.75rem; border: 0; outline: 0; background: none; color: inherit; font: inherit; resize: none; field-sizing: content; }
+.write textarea::placeholder { color: color-mix(in srgb, var(--ink) 70%, transparent); }
+.write button { flex: none; display: grid; place-items: center; width: 2.625rem; height: 2.625rem; border: 0; border-radius: 8px; background: var(--ink); color: var(--paper); cursor: pointer; }
+.write button:hover { background: color-mix(in srgb, var(--ink) 85%, var(--paper)); }
+.write button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+@media (max-width: 40rem) {
+  footer { flex-wrap: wrap; }
+  .message { order: 1; flex: 1 0 100%; }
+  .meter { flex: 1; padding: 0.625rem 0.75rem 0.75rem; }
+  .meter p { display: none; }
+  .message { padding: 0.625rem 0.75rem 0.75rem; }
+  .write { margin-top: 0.5rem; }
+  .count { font-size: 0.8125rem; }
+}
+/* Short phones have no room for the days, or the cabin would be hidden. On the shortest ones, the line under "Say hi" goes too. */
+@media (max-height: 30rem), (max-width: 40rem) and (max-height: 44rem) { body:not(.flat) :is(.meter p, .days) { display: none; } }
+@media (max-height: 30rem), (max-width: 40rem) and (max-height: 38rem) { body:not(.flat) .message p:not(.told) { display: none; } }
+@media (prefers-reduced-motion: reduce) { .bar i { transition: none; } .wave { animation: none; } }
+
+/* Without 3D, the heatmaps are the page. */
+body.flat { height: auto; min-height: 100svh; overflow: auto; }
+.flat main { position: static; height: 0; }
+.flat h1 { opacity: 1; }
+.flat footer { position: static; justify-content: center; align-items: start; padding-top: 14rem; }
 
 .tip {
   position: fixed;
-  translate: -50% calc(-100% - 0.5rem);
+  z-index: 3;
+  translate: -50% calc(-100% - 0.625rem);
   padding: 0.5rem 0.75rem;
   border-radius: 6px;
   background: var(--ink);
-  color: var(--surface);
+  color: var(--paper);
   font-size: 0.8125rem;
   text-align: center;
   white-space: nowrap;
@@ -96,6 +190,9 @@ button:is(:hover, :focus)::before { outline: 2px solid var(--ink); outline-offse
 .tip[hidden] { display: none; }
 .tip strong { display: block; font-size: 1rem; }
 
-@media (max-width: 60rem) {
-  main { grid-template-columns: minmax(0, 1fr); }
-}
+/* Today has a ring. A month that hasn't started is grey. */
+.days [aria-current] { box-shadow: 0 0 0 2px var(--ink); }
+.coming canvas { filter: grayscale(0.7) contrast(0.9); }
+.coming h2 { color: color-mix(in srgb, var(--ink) 70%, transparent); }
+.coming .when { border-style: dashed; background: color-mix(in srgb, var(--paper) 70%, transparent); color: var(--ink); }
+.coming .meter { --run: color-mix(in srgb, var(--ink) 65%, var(--paper)); --build: var(--run); }

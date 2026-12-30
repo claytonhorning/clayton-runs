@@ -1,9 +1,11 @@
-# claytonhorning.com: rebuilds with the latest Garmin and GitHub activity and deploys to Cloudflare on every push to main.
+# claytonhorning.com: rebuilds with the latest Garmin and GitHub activity and deploys to Cloudflare on every push to main and once a day.
 name: Deploy claytonhorning.com
 
 on:
   push:
     branches: [main]
+  schedule:
+    - cron: "17 11 * * *" # every morning, so new runs and contributions show up
   workflow_dispatch:
 
 permissions:

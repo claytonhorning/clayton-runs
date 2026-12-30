@@ -3,7 +3,9 @@ import { test } from "node:test";
 import { runDays, toActivity } from "./activity.ts";
 import { parseToken, toRun } from "./garmin.ts";
 import { fetchBuildDays } from "./github.ts";
-import { drawYear } from "../site/year.js";
+import { page, progress } from "./page.ts";
+import { goalOf, levelsOf } from "../site/goals.js";
+import { daysOf, monthsOf } from "../site/month.js";
 
 const MILE = 1609.344;
 
@@ -45,9 +47,9 @@ test("reads every year from GitHub, and fails when it can't", async (t) => {
   await assert.rejects(fetchBuildDays("t", "me"), /401/);
 });
 
-test("opens on the newest year with activity", () => {
-  const { years } = toActivity({ "2026-12-30": [2, "3.0 mi"] }, { "2024-05-01": [1, "1 contribution"] }, "2027-01-01");
-  assert.deepEqual(years, [2026, 2024]);
+test("nothing before the site starts reaches the page", () => {
+  const { maps } = toActivity({ "2026-12-30": [2, "3.0 mi"], "2026-11-30": [2, "3.0 mi"] }, { "2024-05-01": [1, "1 contribution"] }, "2027-01-01");
+  assert.deepEqual(maps.map(({ days }) => Object.keys(days)), [["2026-12-30"], []]);
   assert.throws(() => toActivity({}, {}, "2027-01-01"));
 });
 
@@ -59,15 +61,35 @@ test("token shapes", () => {
   assert.throws(() => parseToken("{}"));
 });
 
-test("a year has a square for every day up to today, under the right weekday and month", () => {
-  const map = { empty: "No run", days: { "2026-08-31": [2, "3.1 mi"] as [number, string] } };
-  const full = drawYear(2026, map, "2027-01-01");
-  assert.equal(full.match(/<button /g)?.length, 365);
-  assert.match(full, /<button data-level="2" aria-label="3.1 mi, Mon, Aug 31, 2026">/);
-  assert.match(full, /tabindex="-1" style="grid-row:5" aria-label="No run, Thu, Jan 1, 2026"/);
-  assert.match(full, /--weeks:53"/);
-  assert.equal(full.match(/<span /g)?.length, 12);
-  assert.match(full, /grid-column:36">Sep</); // Sep 1, 2026 is a Tuesday in the 36th week
-  assert.equal(drawYear(2028, map, "2030-01-01").match(/<button /g)?.length, 366);
-  assert.equal(drawYear(2026, map, "2026-01-10").match(/<button /g)?.length, 10);
+test("a month has every day, what happened on it and what is still to come", () => {
+  const run = { days: { "2027-01-05": [2, "3.1 mi"] as [number, string] } };
+  const build = { days: { "2027-01-05": [1, "2 contributions"] as [number, string], "2027-01-06": [1, "1 contribution"] as [number, string] } };
+  const days = daysOf("2027-01", run, build, "2027-01-07");
+  assert.equal(days.length, 31);
+  assert.deepEqual(days[4], { past: true, run: "3.1 mi", build: "2 contributions", levels: { run: 2, build: 1 }, name: "Tue, Jan 5" });
+  assert.deepEqual(days[5], { past: true, run: "", build: "1 contribution", levels: { run: 0, build: 1 }, name: "Wed, Jan 6" });
+  assert.deepEqual(days[7], { past: false, run: "", build: "", levels: { run: 0, build: 0 }, name: "Fri, Jan 8" });
+  assert.equal(daysOf("2028-02", run, build, "2030-01-01").length, 29);
+});
+
+test("months run across the new year", () => {
+  assert.deepEqual(monthsOf("2026-12", "2027-02"), ["2026-12", "2027-01", "2027-02"]);
+  assert.equal(monthsOf("2026-12", "2028-01").length, 14);
+});
+
+test("miles raise the mountains until the goal, and extra runs are left over", () => {
+  assert.deepEqual(levelsOf([], 20), [0]);
+  const half = levelsOf([5, 5], 20);
+  assert.equal(half.length, 3);
+  assert.ok(0 < half[1] && half[1] < half[2] && half[2] < 1);
+  assert.deepEqual(levelsOf([12, 8, 3, 3], 20).slice(2), [1]);
+  assert.ok(goalOf("2031-05").days > 0 && goalOf("2031-05").miles > 0);
+});
+
+test("a shared month has its own address, picture and progress", () => {
+  const activity = toActivity({ "2027-01-05": [2, "3.1 mi"], "2027-01-06": [2, "2.0 mi"] }, { "2027-01-05": [1, "2 contributions"] }, "2027-02-03");
+  assert.match(progress(activity, "2027-01"), /^January 2027: 1\/\d+ days built, 5\.1\/\d+ miles run$/);
+  const month = page(activity, "", "", "2027-01"), home = page(activity, "", "");
+  assert.ok(month.includes('og:url" content="https://claytonhorning.com/2027-01"') && month.includes("/share/2027-01.jpg"));
+  assert.ok(home.includes('og:url" content="https://claytonhorning.com/"') && home.includes("/share/2027-02.jpg"));
 });
