@@ -50,6 +50,7 @@ Keys last up to one year. Garmin emails you about a week before one expires; rep
 ## Publish
 
 Pushing to `main` rebuilds the page with the latest activity and publishes it (`.github/workflows/deploy.yml`).
+It also does this every hour, so new runs and commits to other repos show up on their own.
 It needs two repo secrets: `GARMIN_API_KEY` and `CLOUDFLARE_API_TOKEN`. `npm run deploy` does the same from your Mac.
 If Garmin or GitHub can't be reached, the deploy stops and the live page stays as it was.
 

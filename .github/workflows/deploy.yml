@@ -1,15 +1,16 @@
-# claytonhorning.com: rebuilds with the latest Garmin and GitHub activity and deploys to Cloudflare on every push to main and once a day.
+# claytonhorning.com: rebuilds with the latest Garmin and GitHub activity and deploys to Cloudflare on every push to main and every hour.
 name: Deploy claytonhorning.com
 
 on:
   push:
     branches: [main]
   schedule:
-    - cron: "17 11 * * *" # every morning, so new runs and contributions show up
+    - cron: "17 * * * *" # every hour, so new runs and commits to any repo show up
   workflow_dispatch:
 
 permissions:
   contents: read
+  actions: write # for the last step
 
 concurrency: deploy-site
 
@@ -35,3 +36,9 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: e933cc48378cc738d134a461f89ad53b
+      # GitHub turns off schedules in public repos after 60 days without a commit. Enabling it again restarts that clock.
+      - if: github.event_name == 'schedule'
+        run: gh workflow enable deploy.yml
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
