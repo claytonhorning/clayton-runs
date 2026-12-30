@@ -19,7 +19,7 @@ Clone the code into a new folder, with a fresh Git history. Then change everythi
 - In `site/places.js`, start at the current month and move the places to the months from now on.
 - The project name in `wrangler.jsonc`, and the Cloudflare account ID in `.github/workflows/deploy.yml`. Never publish with the ones that are there.
 - Delete `site/watch.jpg`; a drawing takes its place until I add my own photo.
-- The face in `site/face.js` is Clayton's. Ask me for a photo and make the grid of numbers from it, or take the face out.
+- The face in `site/face.js` is Clayton's. Ask me for a photo and make the grid of numbers from it, then run `node scripts/icon.ts` to draw the site icon from it. Or take the face out, and make a different `site/icon.svg` and `site/icon.png`.
 - Rewrite `lib/how.ts` (the pop-up behind "Use this for your site") and the README in my words. In the pop-up, keep a link to the original code.
 - For shared links: the address, description and X name in `lib/page.ts`. The build takes the picture itself, so check the ones in `out/share`.
 

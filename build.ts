@@ -20,7 +20,7 @@ await writeFile("out/index.html", page(activity, css, use));
 // Every month so far has its own address, like /2026-12, with its own share picture.
 for (const month of monthsOf(START, activity.today.slice(0, 7))) await writeFile(`out/${month}.html`, page(activity, css, use, month));
 if (hasPhoto) await copyFile("site/watch.jpg", "out/watch.jpg");
-for (const file of ["schibsted-grotesk.woff2", "icon.svg"]) await copyFile(`site/${file}`, `out/${file}`);
+for (const file of ["schibsted-grotesk.woff2", "icon.svg", "icon.png"]) await copyFile(`site/${file}`, `out/${file}`);
 await build({
   entryPoints: ["site/main.js", "site/scene.js"], outdir: "out", bundle: true, minify: true, format: "esm", external: ["./scene.js"],
 });
