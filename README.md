@@ -19,5 +19,6 @@ If Garmin or GitHub can't be reached, the deploy stops and the live page stays a
 
 ## Good to know
 
-- Build matches the calendar on the GitHub profile. Private work counts only if "Private contributions" is turned on there.
+- Build is the calendar on the GitHub profile, plus commits to this repo. Other private work counts only if
+  "Private contributions" is turned on for the profile.
 - Only the date and distance of each run are used.
