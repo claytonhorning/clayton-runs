@@ -3,17 +3,14 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "deploy": "next build && wrangler deploy",
+    "dev": "GITHUB_TOKEN=${GITHUB_TOKEN:-$(gh auth token)} next dev",
+    "build": "GITHUB_TOKEN=${GITHUB_TOKEN:-$(gh auth token)} next build",
+    "deploy": "npm run build && wrangler deploy",
     "typecheck": "tsc --noEmit",
     "test": "node --test lib/*.test.ts",
     "garmin:check": "node --env-file=.env.local scripts/check-garmin.ts"
   },
   "dependencies": {
-    "@garmin/fitsdk": "^21.225.0",
-    "fflate": "^0.8.4",
-    "maplibre-gl": "^6.23.1",
     "next": "^16.5.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

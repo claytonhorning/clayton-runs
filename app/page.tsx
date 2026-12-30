@@ -1,7 +1,7 @@
-import { Runs } from "../components/runs.tsx";
-import { getRunLog } from "../lib/runs.ts";
+import { Heatmaps } from "../components/heatmaps.tsx";
+import { getActivity } from "../lib/activity.ts";
 
 export default async function Home() {
-  const { runs, sample } = await getRunLog();
-  return <Runs runs={runs} sample={sample} />;
+  const { run, build } = await getActivity();
+  return <Heatmaps maps={[{ name: "Run", days: run }, { name: "Build", days: build }]} />;
 }

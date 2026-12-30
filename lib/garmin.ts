@@ -1,29 +1,16 @@
 import { request } from "node:https";
-import { hiddenArea, pathFromZip, type Point } from "./route.ts";
 
 const HOST = "personal.connectapi.garmin.com";
+const LIMIT = 500; // more than a year of runs
 
-/** What we keep about a run. No names, exact places, times of day or heart rate. */
+/** All we keep about a run. No names, places, times of day or heart rate. */
 export type Run = {
-  id: number;
   date: string; // YYYY-MM-DD, local to where the run happened
   meters: number;
-  seconds: number;
-  hasRoute: boolean;
-  /** Roughly where it started. Used to hide that area on every route; never sent to the page. */
-  startArea: Point | null;
 };
 
 /** The parts of Garmin's SummarizedActivityDTO we read. */
-export type GarminActivity = {
-  activityId?: number;
-  startTimeLocal?: string;
-  distance?: number | null;
-  duration?: number | null;
-  hasPolyline?: boolean | null;
-  startLatitude?: number | null;
-  startLongitude?: number | null;
-};
+export type GarminActivity = { startTimeLocal?: string; distance?: number | null };
 
 // node:https rather than fetch: Next.js can cache fetch responses, and a cached
 // access token would outlive its 24 hours.
@@ -78,30 +65,17 @@ export async function getToken(apiKey: string) {
   return parseToken(body.toString("utf8"));
 }
 
-export function toRun(activity: GarminActivity): Run | null {
-  const { activityId: id, startTimeLocal, distance, duration, startLatitude: lat, startLongitude: lon } = activity;
-  if (!id || !startTimeLocal || !distance || !duration) return null;
-  return {
-    id,
-    date: startTimeLocal.slice(0, 10),
-    meters: distance,
-    seconds: duration,
-    hasRoute: activity.hasPolyline !== false,
-    startArea: typeof lat === "number" && typeof lon === "number" ? hiddenArea([lon, lat]) : null,
-  };
+export function toRun({ startTimeLocal, distance }: GarminActivity): Run | null {
+  return startTimeLocal && distance ? { date: startTimeLocal.slice(0, 10), meters: distance } : null;
 }
 
 /** Newest first. */
-export async function fetchRuns(token: string, limit: number): Promise<Run[]> {
+export async function fetchRuns(token: string): Promise<Run[]> {
   const body = await call(
     "GET",
-    `/activitylist-service/activities/search/activities?activityType=running&limit=${limit}`,
+    `/activitylist-service/activities/search/activities?activityType=running&limit=${LIMIT}`,
     `Bearer ${token}`,
   );
   const activities: GarminActivity[] = JSON.parse(body.toString("utf8"));
   return activities.map(toRun).filter((run) => run !== null);
-}
-
-export async function fetchPath(token: string, id: number) {
-  return pathFromZip(await call("GET", `/download-service/files/activity/${id}`, `Bearer ${token}`));
 }

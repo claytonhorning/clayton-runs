@@ -3,47 +3,66 @@
   --surface: light-dark(#edf2f8, #0c1524);
   --ink: light-dark(#0f1f38, #e8eef8);
   --muted: light-dark(#4c5d78, #9aabc6);
-  --line: light-dark(#cbd6e4, #24334c);
-  --track: light-dark(#2456e6, #6d99ff);
-  --on-track: light-dark(#fff, #0c1524);
+  --empty: light-dark(#dae3ee, #1a2740);
+}
+.run {
+  --1: light-dark(#a5bdf6, #24407f);
+  --2: light-dark(#6f94ef, #3761c4);
+  --3: light-dark(#2f5fe0, #6d99ff);
+  --4: light-dark(#16358f, #b9ceff);
+}
+.build {
+  --1: light-dark(#96d6ae, #17492f);
+  --2: light-dark(#55b47a, #22764a);
+  --3: light-dark(#268a50, #3fae70);
+  --4: light-dark(#0f5230, #97e6b6);
 }
 
 * { box-sizing: border-box; margin: 0; }
 html { -webkit-text-size-adjust: 100%; }
 body { background: var(--surface); color: var(--ink); font: 1rem/1.35 var(--font), system-ui, sans-serif; }
 
-main { display: grid; grid-template-columns: minmax(0, 1fr) 21rem; height: 100dvh; }
-.map { height: 100%; background: var(--surface); }
-
-ol { list-style: none; padding: 0; overflow-y: auto; border-left: 1px solid var(--line); }
-li { border-bottom: 1px solid var(--line); }
-button {
+main {
   display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: baseline;
-  width: 100%;
-  padding: 0.875rem 1.25rem;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: center;
+  gap: 3rem clamp(2rem, 4vw, 4.5rem);
+  min-height: 100dvh;
+  max-width: 110rem;
+  margin-inline: auto;
+  padding: 2rem clamp(1.25rem, 4vw, 4.5rem);
 }
-button:disabled { cursor: default; }
-.distance { font-size: 1.75rem; line-height: 1.15; font-weight: 700; letter-spacing: -0.03em; }
-.distance small { font-size: 1rem; font-weight: 400; letter-spacing: 0; }
-.date, .time, .pace, .distance small { color: var(--muted); }
-.date, .pace { text-align: right; }
-button:not(:disabled):hover .distance { color: var(--track); }
-button[aria-pressed="true"] { background: var(--track); }
-button[aria-pressed="true"] :is(span, small), button[aria-pressed="true"]:hover .distance { color: var(--on-track); }
-button:focus-visible { outline: 3px solid var(--ink); outline-offset: -3px; }
+h2 { margin-bottom: 1rem; font-size: 2.5rem; line-height: 1.1; font-weight: 700; letter-spacing: -0.03em; }
 
-/* Development only. */
-.sample { position: fixed; top: 0.75rem; left: 0.75rem; padding: 0.125rem 0.5rem; border-radius: 4px; background: var(--ink); color: var(--surface); font-size: 0.8125rem; }
+.scroller { overflow-x: auto; }
+.year { display: grid; }
+.month { grid-row: 1; width: 0; padding-bottom: 0.25rem; color: var(--muted); font-size: 0.75rem; white-space: nowrap; }
 
-@media (max-width: 44rem) {
-  main { grid-template: 48dvh minmax(0, 1fr) / minmax(0, 1fr); }
-  ol { border-left: 0; border-top: 1px solid var(--line); }
+/* The button fills the gap around its square, so there is no dead space to miss. */
+.day { aspect-ratio: 1; padding: 1px; border: 0; background: none; cursor: pointer; }
+.day::before { content: ""; display: block; height: 100%; border-radius: 2px; background: var(--empty); }
+.day[data-level="1"]::before { background: var(--1); }
+.day[data-level="2"]::before { background: var(--2); }
+.day[data-level="3"]::before { background: var(--3); }
+.day[data-level="4"]::before { background: var(--4); }
+.day:focus-visible { outline: none; }
+.day:is(:hover, :focus)::before { outline: 2px solid var(--ink); outline-offset: -1px; }
+
+.tip {
+  position: fixed;
+  translate: -50% calc(-100% - 0.5rem);
+  padding: 0.5rem 0.75rem;
+  border-radius: 6px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 0.8125rem;
+  text-align: center;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.tip strong { display: block; font-size: 1rem; }
+
+@media (max-width: 60rem) {
+  main { grid-template-columns: minmax(0, 1fr); }
+  .year { min-width: 53rem; }
 }

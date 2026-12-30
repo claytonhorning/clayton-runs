@@ -1,4 +1,4 @@
-# claytonhorning.com: rebuilds with the latest Garmin runs and deploys to Cloudflare on every push to main.
+# claytonhorning.com: rebuilds with the latest Garmin and GitHub activity and deploys to Cloudflare on every push to main.
 name: Deploy claytonhorning.com
 
 on:
@@ -28,6 +28,7 @@ jobs:
       - run: npm run build
         env:
           GARMIN_API_KEY: ${{ secrets.GARMIN_API_KEY }}
+          GITHUB_TOKEN: ${{ github.token }}
       - run: npx wrangler deploy
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
