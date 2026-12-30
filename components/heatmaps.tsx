@@ -50,7 +50,9 @@ export function Heatmaps({ maps }: { maps: { name: string; days: Day[] }[] }) {
 function Year({ days, show, hide }: { days: Day[]; show: Show; hide: () => void }) {
   const scroller = useRef<HTMLDivElement>(null);
   // On a phone the year is wider than the screen, so start at today.
-  useEffect(() => scroller.current?.scrollTo({ left: scroller.current.scrollWidth }), []);
+  useEffect(() => {
+    scroller.current?.scrollTo({ left: scroller.current.scrollWidth });
+  }, []);
 
   // A month is named above the first week that starts in it. The oldest, partial month is left unnamed.
   const months = days.flatMap(({ date }, i) =>
