@@ -11,6 +11,7 @@ mode is night; clicking the sun or moon switches.
 - `site/scene.js` draws the month with Three.js, using the shared pieces in `site/kit.js`.
 - `site/name.js` writes the name in clouds. It has only the letters the name needs.
 - `site/face.js` is the face in clouds, drawn from a grid of numbers: 0 is dark, 9 is white.
+- `scripts/icon.ts` draws the tab and home screen icons, `site/icon.svg` and `site/icon.png`, from that same face. Run it after changing the face.
 - `site/goals.js` has the goals: days of building for the cabin and miles for the mountains, for every month or just one.
 - `lib/how.ts` is the "Use this for your site" pop-up, at `/#use`, with its look in `site/how.css`. Its picture is `site/watch.jpg`; without
   it, a drawing stands in. `site/prompt.md` is the prompt visitors copy to make their own.

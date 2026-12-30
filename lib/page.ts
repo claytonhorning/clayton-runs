@@ -40,6 +40,7 @@ export function page(activity: Activity, css: string, how: string, month?: strin
 <meta name="description" content="${ABOUT}">
 <link rel="canonical" href="${url}">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon.png">
 <meta property="og:type" content="website">
 <meta property="og:url" content="${url}">
 <meta property="og:title" content="Clayton Horning, ${words}">

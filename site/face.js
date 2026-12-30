@@ -3,7 +3,7 @@
 import { Group, IcosahedronGeometry, Color, InstancedMesh, Object3D } from "three";
 import { hash, matte, mix } from "./kit.js";
 
-const FACE = `
+export const FACE = `
 
           5  10000110001234
          2  0000000000011122
@@ -58,7 +58,7 @@ const FACE = `
                3101
 `.split("\n").slice(1, -1);
 
-const LOW = Math.sqrt(3) / 2; // rows are closer together than columns
+export const LOW = Math.sqrt(3) / 2; // rows are closer together than columns
 
 /** The face in clouds, centered and 1 tall. */
 export function skyFace() {
